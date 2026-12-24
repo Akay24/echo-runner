@@ -32,6 +32,7 @@ export class GameScene extends Phaser.Scene {
   constructor() { super(SCENES.GAME); }
 
   public create(): void {
+    this.cameras.main.setBackgroundColor(PALETTE.bgDeep);
     addAmbientBackdrop(this, PALETTE.accent, 14);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.gameState === 'PLAYING') burstFX(this, p.x, p.y, PALETTE.accent, 12); });
     this.gameState = 'PLAYING';
@@ -65,6 +66,14 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => { this.input.off('pointerdown', onTap); window.removeEventListener('keydown', onKey); this.scale.off('resize', onResize); });
 
     audioManager.unlock();
+        const pBtn = this.add.text(this.scale.width - 22, 22, '❚❚', {
+      fontFamily: GAME_CONSTANTS.FONT_FAMILY, fontSize: '18px', fontStyle: 'bold',
+      color: '#f8fafc', backgroundColor: '#00000066', padding: { x: 10, y: 6 },
+    }).setOrigin(1, 0).setResolution(getTextResolution()).setDepth(35).setInteractive({ useHandCursor: true });
+    pBtn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => {
+      e.stopPropagation();
+      this.togglePause();
+    });
     platformAdapter.reportGameStart();
     this.publish();
   }
@@ -176,9 +185,9 @@ export class GameScene extends Phaser.Scene {
 
   private render(px: number, spikeX: number, ghosts: Array<{ x: number; y: number }>): void {
     const g = this.gfx;
-    const { width, height } = this.scale;
+    const { height } = this.scale;
     g.clear();
-    g.fillStyle(PALETTE.bgDeep, 1).fillRect(0, 0, width, height);
+    
     // Track line
     g.fillStyle(PALETTE.panel, 1).fillRect(this.trackLeft, this.groundY, this.trackWidth, height - this.groundY);
     g.lineStyle(4, PALETTE.accent, 0.85).lineBetween(this.trackLeft, this.groundY, this.trackLeft + this.trackWidth, this.groundY);
